@@ -1,5 +1,6 @@
 // 라우팅·이벤트 처리·대화상자
-import { state, meta, commit, replaceState, blank, normalize, flushLocal } from './store.js';
+import { state, meta, commit, replaceState, blank, normalize, flushLocal, saveMeta } from './store.js';
+import * as sheets from './sheets.js';
 import { ui } from './ui.js';
 import * as U from './util.js';
 import * as sync from './sync.js';
@@ -76,6 +77,7 @@ const A = {
   settings: () => { openSettings(); return 'skip'; },
   'sync-pill': () => { meta.connected && !sync.isLive() ? doConnect() : openSettings(); return 'skip'; },
   connect: () => { doConnect(); return 'skip'; },
+  'save-sheet': ({ kind }) => { saveSheet(kind); return 'skip'; },
   disconnect: () => {
     if (!confirm('구글 연결을 끊을까요? 이 기기 기록과 드라이브 파일은 그대로 남아요.')) return 'skip';
     sync.disconnect(); toast('구글 연결을 끊었어요.');
@@ -250,6 +252,22 @@ document.addEventListener('change', async ev => {
 });
 
 /* ---------- 구글 연결 ---------- */
+// 노트 / 하루 메모를 구글 시트 파일로 저장
+async function saveSheet(kind) {
+  if (ui.sheetBusy) return;
+  if (!configured()) { toast('구글 연동 설정이 필요해요. (설정 → 구글 드라이브 · 캘린더)'); return; }
+  try {
+    if (!sync.isLive()) { await sync.connect(); if (!sync.isLive()) return; }
+    ui.sheetBusy = kind; render();
+    const old = (meta.sheets || {})[kind]?.id || '';
+    const id = await sheets.save(kind, state, old);
+    meta.sheets = { ...(meta.sheets || {}), [kind]: { id, at: Date.now() } }; saveMeta();
+    toast(`구글 시트 "${sheets.KINDS[kind].name}"에 저장했어요.`);
+  } catch (err) {
+    toast(err?.message || '시트에 저장하지 못했어요.');
+  } finally { ui.sheetBusy = null; render(); }
+}
+
 async function doConnect() {
   if (!configured()) { openSettings(); return; }
   try { await sync.connect(); toast('구글 드라이브·캘린더와 연결했어요.'); }

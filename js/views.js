@@ -271,10 +271,21 @@ function vCalendar() {
 }
 
 /* ---------- 노트 ---------- */
+// 구글 시트로 저장 버튼 + 마지막 저장 시각·시트 열기 링크
+function sheetBar(kind, count) {
+  const s = (meta.sheets || {})[kind], busy = ui.sheetBusy === kind;
+  const at = s?.at ? new Date(s.at) : null;
+  return `<div class="sheetbar">
+    <button class="pill" data-act="save-sheet" data-kind="${kind}" ${busy || !count ? 'disabled' : ''}>${busy ? '저장하는 중…' : '📊 구글 시트로 저장'}</button>
+    ${s?.id ? `<a class="linkish sm" href="https://docs.google.com/spreadsheets/d/${e(s.id)}/edit" target="_blank" rel="noopener">시트 열기${at ? ` · ${at.getMonth() + 1}/${at.getDate()} ${U.hm(at)} 저장` : ''}</a>` : ''}
+  </div>`;
+}
+
 function vNotes() {
   const pages = [...state.pages].sort((a, b) => b.updatedAt - a.updatedAt);
   const p = state.pages.find(x => x.id === ui.pageId) || pages[0];
-  const days = Object.entries(state.dayNotes).filter(([, v]) => v.trim()).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 30);
+  const all = Object.entries(state.dayNotes).filter(([, v]) => v.trim()).sort((a, b) => b[0].localeCompare(a[0]));
+  const days = all.slice(0, 30), allDays = all.length;
   const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${U.hm(d)}`; };
   return `
   <div class="page-head"><div><p class="eyebrow">생각을 적어 두는 곳</p><h1>노트</h1></div><button class="btn" data-act="new-page">+ 새 노트</button></div>
@@ -282,6 +293,7 @@ function vNotes() {
     <aside class="card">
       <div class="ch"><h2>노트 목록</h2><span class="cnt">${pages.length}</span></div>
       <div class="plist">${pages.map(o => `<button class="pbtn ${p && o.id === p.id ? 'on' : ''}" data-act="page" data-id="${o.id}"><b>${e(o.title || '제목 없음')}</b><small>${when(o.updatedAt)} · ${e((o.body || '').replace(/\s+/g, ' ').slice(0, 26)) || '비어 있음'}</small></button>`).join('') || empty('노트가 없어요.')}</div>
+      ${sheetBar('notes', pages.length)}
     </aside>
     ${p ? `<section class="card paper">
       <input class="ptitle" data-input="page-title" data-id="${p.id}" value="${e(p.title)}" placeholder="제목" maxlength="80" aria-label="노트 제목">
@@ -291,6 +303,7 @@ function vNotes() {
     <aside class="card">
       <div class="ch"><h2>하루 메모 모음</h2><span class="cnt">${days.length}</span></div>
       ${days.map(([d, v]) => `<button class="daynote" data-act="goto-day" data-d="${d}"><b>${U.fmtFull(d)}</b><span>${e(v.replace(/\s+/g, ' ').slice(0, 70))}</span></button>`).join('') || empty('오늘 페이지에 적은 메모가 여기에 모여요.')}
+      ${sheetBar('memos', allDays)}
     </aside>
   </div>`;
 }
