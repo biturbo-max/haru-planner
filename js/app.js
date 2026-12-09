@@ -50,7 +50,8 @@ function wantRange(tab) {
 function renderPill() {
   const p = $('#syncPill'), s = sync.status;
   let cls = 'local', text = '이 기기에 저장';
-  if (meta.connected) {
+  if (s.phase === 'busy') { cls = 'busy'; text = s.msg || '동기화 중…'; }
+  else if (meta.connected) {
     if (s.phase === 'busy') { cls = 'busy'; text = s.msg || '동기화 중…'; }
     else if (s.phase === 'synced') { cls = 'ok'; text = `드라이브 동기화 · ${U.hm(s.lastSync)}`; }
     else if (s.phase === 'error') { cls = 'err'; text = '동기화 오류'; }
