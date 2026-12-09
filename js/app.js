@@ -43,7 +43,11 @@ function wantRange(tab) {
   const T = U.today();
   let from = T, to = U.addDays(T, 32);
   if (tab === 'calendar') { from = U.weekStart(`${ui.cal}-01`); to = U.addDays(from, 42); }
-  if (tab === 'today') { const ws = U.weekStart(ui.date); from = U.minDate(ws, T); to = U.maxDate(U.addDays(ws, 7), U.addDays(T, 9)); }
+  if (tab === 'today') {
+    const ws = U.weekStart(ui.date), gs = U.weekStart(`${ui.cal}-01`);   // 주간 띠 + 월간 달력 범위
+    from = U.minDate(U.minDate(ws, gs), T);
+    to = U.maxDate(U.maxDate(U.addDays(ws, 7), U.addDays(gs, 42)), U.addDays(T, 9));
+  }
   sync.ensureRange(from, to);
 }
 

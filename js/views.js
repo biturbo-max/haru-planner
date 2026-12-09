@@ -113,6 +113,7 @@ function vToday() {
   </div>
 
   <div class="grid">
+    <div class="col">
     <section class="card tape">
       <div class="ch"><h2>하루 일정</h2><button class="pill" data-act="new-event" data-d="${d}">+ 자세히 추가</button></div>
       <ul class="timeline">${tl.map(tlRow).join('') || `<li>${empty('아직 일정이 없어요.')}</li>`}</ul>
@@ -124,6 +125,8 @@ function vToday() {
       </form>
       ${googleHint()}
     </section>
+    ${miniMonth()}
+    </div>
 
     <div class="col">
       <section class="card">
@@ -143,6 +146,43 @@ function vToday() {
       <textarea class="lined" data-input="day-note" placeholder="오늘 있었던 일, 떠오른 생각, 고마운 일 하나" aria-label="하루 메모">${e(state.dayNotes[d] || '')}</textarea>
     </section>
   </div>`;
+}
+
+/* ---------- 오늘 탭의 월간 달력 ---------- */
+function miniMonth() {
+  const mk = ui.cal, [y, m] = mk.split('-').map(Number), first = `${mk}-01`, T = U.today();
+  const start = U.weekStart(first), weeks = Math.ceil((U.dow(first) + U.daysInMonth(mk)) / 7);
+  const cells = [...Array(weeks * 7)].map((_, i) => {
+    const d = U.addDays(start, i), evs = eventsOn(d), bills = billsOn(d);
+    const cls = [d.slice(0, 7) !== mk && 'out', d === T && 'today', d === ui.date && 'sel'].filter(Boolean).join(' ');
+    return `<button class="mcell ${cls}" data-act="day" data-d="${d}" aria-label="${U.fmtFull(d)}${HOLIDAYS[d] ? ` ${e(HOLIDAYS[d])}` : ''}${evs.length ? `, 일정 ${evs.length}개` : ''}">
+      <span class="n ${dayClass(d)}">${dayNum(d)}</span>
+      <span class="dots">${evs.slice(0, 3).map(x => `<i class="${x.src}"></i>`).join('')}${bills.length ? '<i class="bill"></i>' : ''}</span>
+    </button>`;
+  }).join('');
+  // 이달 일정 목록 (공휴일·내 일정·구글 일정·납부일)
+  const list = [];
+  for (let d = first; d.startsWith(mk); d = U.addDays(d, 1)) {
+    if (HOLIDAYS[d]) list.push({ d, type: 'hol', title: HOLIDAYS[d] });
+    eventsOn(d).forEach(x => list.push({ d, ...x, type: x.src }));
+    billsOn(d).forEach(b => list.push({ d, type: 'bill', title: `${b.name} 납부`, amount: b.amount, paid: !!(state.money.paid[mk] || {})[b.id] }));
+  }
+  const MAX = 8;
+  return `
+  <section class="card month-card">
+    <div class="ch">
+      <button class="nav sm" data-act="cal-month" data-n="-1" aria-label="이전 달">‹</button>
+      <h2>${y}년 <span class="hand">${m}월</span></h2>
+      <button class="nav sm" data-act="cal-month" data-n="1" aria-label="다음 달">›</button>
+      <span class="cnt">일정 ${list.filter(x => x.type === 'me' || x.type === 'g').length}개</span>
+    </div>
+    <div class="mini">${U.WEEK.map((w, i) => `<div class="dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}${cells}</div>
+    <ul class="mlist">${list.slice(0, MAX).map(x => `<li class="up ${x.type} ${x.paid ? 'done' : ''}"><button class="md linkish" data-act="day" data-d="${x.d}">${+x.d.slice(8)}일</button><span class="mark"></span>${x.type === 'me' || x.type === 'g' ? `<span class="tm">${timeLabel(x.start, x.end)}</span>` : ''}${
+      x.type === 'me' ? `<button class="up-t linkish" data-act="edit-event" data-id="${x.id}">${e(x.title)}</button>` :
+      x.type === 'g' ? `<a class="up-t" href="${e(x.link)}" target="_blank" rel="noopener">${e(x.title)}</a>` :
+      `<span class="up-t">${e(x.title)}</span>`}${x.type === 'bill' ? `<span class="amt">${U.won(x.amount)}</span>` : ''}</li>`).join('') || `<li>${empty('이달에는 일정이 없어요.')}</li>`}</ul>
+    ${list.length > MAX ? `<div class="right"><a class="pill" href="#calendar">${list.length - MAX}개 더 · 캘린더에서 보기</a></div>` : ''}
+  </section>`;
 }
 
 /* ---------- 다가오는 일정 ---------- */
