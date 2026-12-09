@@ -17,6 +17,12 @@ function toast(msg) {
   clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
 }
 
+// 가계부 일부를 지우고, 바로 되돌릴 수 있게 직전 상태를 기억
+function resetMoney(label, fn) {
+  ui.moneyUndo = { label, money: structuredClone(state.money) };
+  fn(state.money); commit(); toast(`지웠어요: ${label}`);
+}
+
 /* ---------- 그리기 ---------- */
 const currentTab = () => (TABS.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : 'today');
 
@@ -96,7 +102,39 @@ const A = {
   page: ({ id }) => { ui.pageId = id; },
   'del-page': ({ id }) => { if (!confirm('이 노트를 지울까요?')) return 'skip'; state.pages = without(state.pages, id); ui.pageId = null; commit(); },
 
-  'money-month': ({ n }) => { ui.money = U.shiftMonth(ui.money, +n); },
+  'money-month': ({ n }) => { ui.money = U.shiftMonth(ui.money, +n); ui.moneyUndo = null; },
+  'reset-day': () => {
+    const d = $('#resetDay').value; if (!d) return 'skip';
+    const n = state.money.expenses.filter(x => x.date === d).length;
+    if (!n) { toast(`${U.fmtMD(d)}에는 생활비 기록이 없어요.`); return 'skip'; }
+    if (!confirm(`${U.fmtFull(d)} 생활비 기록을 지울까요?\n${n}건`)) return 'skip';
+    resetMoney(`${U.fmtMD(d)} 생활비 ${n}건`, M => { M.expenses = M.expenses.filter(x => x.date !== d); });
+  },
+  'reset-month': () => {
+    const mk = ui.money, exp = $('#rsExp').checked, paid = $('#rsPaid').checked;
+    const n = state.money.expenses.filter(x => x.date.startsWith(mk)).length, p = Object.keys(state.money.paid[mk] || {}).length;
+    const what = [exp && n && `생활비 기록 ${n}건`, paid && p && `납부 체크 ${p}개`].filter(Boolean);
+    if (!what.length) { toast('지울 기록이 없어요.'); return 'skip'; }
+    if (!confirm(`${+mk.slice(5)}월 기록을 지울까요?\n${what.join(', ')}`)) return 'skip';
+    resetMoney(`${+mk.slice(5)}월 ${what.join(', ')}`, M => {
+      if (exp) M.expenses = M.expenses.filter(x => !x.date.startsWith(mk));
+      if (paid) delete M.paid[mk];
+    });
+  },
+  'reset-lists': () => {
+    const bills = $('#rsBills').checked, inc = $('#rsInc').checked, M0 = state.money;
+    const what = [bills && M0.bills.length && `매달 나가는 돈 ${M0.bills.length}개`, inc && M0.incomes.length && `수입 ${M0.incomes.length}개`].filter(Boolean);
+    if (!what.length) { toast('비울 목록을 골라 주세요.'); return 'skip'; }
+    if (!confirm(`모든 달에서 지울까요?\n${what.join(', ')}`)) return 'skip';
+    resetMoney(what.join(', '), M => {
+      if (bills) { M.bills = []; Object.values(M.paid).forEach(m => { for (const k in m) delete m[k]; }); }
+      if (inc) M.incomes = [];
+    });
+  },
+  'money-undo': () => {
+    const u = ui.moneyUndo; if (!u) return 'skip';
+    state.money = u.money; ui.moneyUndo = null; commit(); toast(`되살렸어요: ${u.label}`);
+  },
   'toggle-paid': ({ id }) => { const m = state.money.paid[ui.money] || (state.money.paid[ui.money] = {}); m[id] ? delete m[id] : (m[id] = 1); commit(); },
   'del-bill': ({ id }) => { state.money.bills = without(state.money.bills, id); commit(); },
   'del-expense': ({ id }) => { state.money.expenses = without(state.money.expenses, id); commit(); },

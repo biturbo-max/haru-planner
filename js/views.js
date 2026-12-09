@@ -347,7 +347,35 @@ function vMoney() {
       <ul class="list">${M.incomes.map(x => `<li class="row"><span class="tt">${e(x.name)}</span><span class="amt">${U.won(x.amount)}</span>${xb('del-income', `data-id="${x.id}"`)}</li>`).join('') || `<li>${empty('월급, 용돈 같은 수입을 적어 두세요.')}</li>`}</ul>
       <form class="add" data-form="income"><input name="name" placeholder="이름" required maxlength="30" aria-label="이름"><input name="amount" inputmode="numeric" placeholder="금액" required aria-label="금액"><button class="btn">추가</button></form>
     </section>
+    ${moneyReset(mk, exps, paid, defDate)}
   </div>`;
+}
+
+/* 가계부 초기화: 하루치 생활비 / 한 달치 기록 */
+function moneyReset(mk, exps, paid, defDate) {
+  const M = state.money, paidN = Object.keys(paid).length, U2 = ui.moneyUndo;
+  return `
+    <section class="card reset-card">
+      <div class="ch"><h2>초기화</h2>${U2 ? `<button class="pill dark" data-act="money-undo">↶ 되돌리기 · ${e(U2.label)}</button>` : ''}</div>
+      <div class="reset-row">
+        <b>하루</b>
+        <input type="date" id="resetDay" value="${defDate}" min="${mk}-01" max="${mk}-${String(U.daysInMonth(mk)).padStart(2, '0')}" aria-label="지울 날짜">
+        <button class="pill danger" data-act="reset-day">그날 생활비 지우기</button>
+      </div>
+      <div class="reset-row">
+        <b>${+mk.slice(5)}월</b>
+        <label class="opt"><input type="checkbox" id="rsExp" checked> 생활비 기록 ${exps.length}건</label>
+        <label class="opt"><input type="checkbox" id="rsPaid" checked> 납부 체크 ${paidN}개</label>
+        <button class="pill danger" data-act="reset-month">이번 달 초기화</button>
+      </div>
+      <div class="reset-row">
+        <b>목록</b>
+        <label class="opt"><input type="checkbox" id="rsBills"> 매달 나가는 돈 ${M.bills.length}개</label>
+        <label class="opt"><input type="checkbox" id="rsInc"> 수입 ${M.incomes.length}개</label>
+        <button class="pill danger" data-act="reset-lists">목록 비우기</button>
+      </div>
+      <p class="hint">매달 나가는 돈과 수입 목록은 모든 달이 함께 써요. 지운 직후에는 <b>되돌리기</b>로 되살릴 수 있어요.</p>
+    </section>`;
 }
 
 /* ---------- 장보기 ---------- */
