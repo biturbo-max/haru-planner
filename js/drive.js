@@ -3,7 +3,7 @@ import { gfetch } from './google-auth.js';
 
 const API = 'https://www.googleapis.com/drive/v3';
 const UP = 'https://www.googleapis.com/upload/drive/v3';
-const NAME = '이룸 플래너 데이터.json';
+const NAME = '하루 다이어리 플래너 데이터.json';
 const APP = 'haruPlanner';
 
 export async function findFile() {
@@ -17,7 +17,7 @@ export const download = id => gfetch(`${API}/files/${id}?alt=media`);
 
 export function create(data) {
   const boundary = 'haru' + Math.random().toString(36).slice(2);
-  const meta = { name: NAME, mimeType: 'application/json', appProperties: { app: APP }, description: '이룸 플래너가 자동으로 저장하는 파일이에요. 지우면 동기화 기록이 사라져요.' };
+  const meta = { name: NAME, mimeType: 'application/json', appProperties: { app: APP }, description: '하루 다이어리 플래너가 자동으로 저장하는 파일이에요. 지우면 동기화 기록이 사라져요.' };
   const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(data)}\r\n--${boundary}--`;
   return gfetch(`${UP}/files?uploadType=multipart&fields=id,modifiedTime`, {

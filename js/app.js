@@ -152,7 +152,7 @@ const A = {
     flushLocal();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' }));
-    a.download = `이룸플래너-백업-${U.today()}.json`; a.click();
+    a.download = `하루플래너-백업-${U.today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast('백업 파일을 내려받았어요.'); return 'skip';
   },
@@ -246,7 +246,7 @@ document.addEventListener('change', async ev => {
       const d = JSON.parse(await file.text());
       if (!d || d.v !== 1 || !Array.isArray(d.events)) throw new Error();
       replaceState(normalize(d)); commit(); render(); toast('백업을 불러왔어요.');
-    } catch { toast('이룸 플래너 백업 파일을 선택해 주세요.'); }
+    } catch { toast('하루 다이어리 플래너 백업 파일을 선택해 주세요.'); }
     t.value = '';
   }
 });

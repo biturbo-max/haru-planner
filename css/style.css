@@ -1,4 +1,4 @@
-/* 이룸 플래너 — 종이 다이어리 스타일 */
+/* 하루 다이어리 — 종이 다이어리 스타일 */
 :root {
   --paper: #F7F5EF;
   --paper-2: #F5F7EF;
@@ -50,7 +50,7 @@ small { font-size: 12px; }
 .shell { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; }
 .top { display: flex; align-items: center; gap: 18px; padding: 22px 0 18px; }
 .brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; flex-shrink: 0; }
-.brand-mark { font-family: var(--hand); font-size: 38px; line-height: 1; color: var(--ink); transform: rotate(-4deg); }
+.brand-mark { font-family: var(--hand); font-size: 38px; line-height: 1; color: var(--accent); transform: rotate(-4deg); }
 .brand-sub { font-family: var(--serif); font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
 
 #tabs { display: flex; gap: 2px; padding: 5px; background: rgba(255, 252, 246, .75); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow-x: auto; scrollbar-width: none; }
