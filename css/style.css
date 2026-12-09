@@ -1,14 +1,14 @@
-/* 하루 다이어리 — 종이 다이어리 스타일 */
+/* 하루 다이어리 — 따뜻한 종이 다이어리 스타일 */
 :root {
-  --paper: #F7F5EF;
-  --paper-2: #F5F7EF;
-  --card: #FFFFFF;
-  --ink: #123F35;
-  --ink-2: #294D42;
-  --muted: #51675D;
-  --faint: #66786E;
-  --line: #DBE3D8;
-  --line-2: #E9EEE6;
+  --paper: #F4ECDD;
+  --paper-2: #FBF6EC;
+  --card: #FFFCF6;
+  --ink: #3B2F27;
+  --ink-2: #5E4E42;
+  --muted: #8C7B6B;
+  --faint: #B9A994;
+  --line: #E6D8C2;
+  --line-2: #EFE5D4;
   --accent: #C2653F;
   --accent-d: #9E4E2E;
   --accent-soft: #F5E0D2;
@@ -34,8 +34,8 @@ body {
   background-color: var(--paper);
   background-image:
     radial-gradient(rgba(120, 88, 56, .09) 1px, transparent 1.3px),
-    radial-gradient(1200px 600px at 0% -10%, #F9FAF4 0, transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, #E0EEE1 0, transparent 55%);
+    radial-gradient(1200px 600px at 0% -10%, #FFF8EC 0, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #EFDFC6 0, transparent 55%);
   background-size: 22px 22px, auto, auto;
   background-attachment: fixed;
 }
