@@ -1,5 +1,6 @@
 // 앱 데이터: 이 기기의 localStorage에 먼저 저장하고, 구글 연결 시 sync.js가 드라이브와 맞춘다.
 import { uid, today, addDays } from './util.js';
+import { defaultTT } from './timetable.js';
 
 const KEY = 'haru-planner.v1';
 const META_KEY = 'haru-planner.meta';
@@ -39,6 +40,7 @@ export function blank() {
       { id: uid(), title: '달걀', qty: '1판', done: false },
       { id: uid(), title: '두부', qty: '1모', done: false }
     ] }],
+    tt: defaultTT(),              // 수업 시간표 { '요일-교시': { s: 과목, c: 반 } } — 설정 아이콘으로 고침
     settings: { calendarId: 'primary', defaultSync: true }
   };
 }
@@ -52,6 +54,7 @@ export function normalize(s) {
   for (const k of ['routine', 'events', 'gDeleted', 'todos', 'pages', 'shopping']) if (!Array.isArray(o[k])) o[k] = [];
   for (const k of ['incomes', 'bills', 'expenses']) if (!Array.isArray(o.money[k])) o.money[k] = [];
   for (const k of ['done', 'dayNotes']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  if (!o.tt || typeof o.tt !== 'object') o.tt = defaultTT();   // 예전 기록에는 시간표가 없음 → 처음 시간표로
   if (!o.money.paid || typeof o.money.paid !== 'object') o.money.paid = {};
   return o;
 }

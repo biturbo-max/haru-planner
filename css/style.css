@@ -253,6 +253,15 @@ a.up-t:hover { text-decoration: underline; }
 .ttable td.has.now { background: var(--accent-soft); }
 .ttable td span { display: block; font-weight: 700; color: var(--ink); }
 .ttable td small { font-size: 11px; color: var(--muted); }
+.ttable .hint { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.tt-gear { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); color: var(--ink-2); font-weight: 800; }
+.tt-gear:hover { color: var(--accent); }
+.tt-gear.on { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
+.ttable td.edit { padding: 2px; height: auto; }
+.ttable td input { display: block; width: 100%; border: 0; background: transparent; text-align: center; font: inherit; padding: 3px 1px; border-radius: 6px; color: var(--ink); }
+.ttable td input[data-f="s"] { font-weight: 700; }
+.ttable td input[data-f="c"] { font-size: 11px; color: var(--muted); }
+.ttable td input:focus { outline: 2px solid var(--accent); background: var(--card); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- 학사일정 ---------- */

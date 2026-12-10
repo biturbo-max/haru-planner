@@ -11,6 +11,7 @@ export const PERIODS = [
   ['13:20', '14:10'], ['14:20', '15:10'], ['15:20', '16:10']
 ];
 
+// 처음 시간표 (설정에서 고치기 전 기본값, '처음 시간표로'를 누르면 이 값으로 돌아감)
 // [요일(월=1…금=5), 교시, 과목, 반]
 export const LESSONS = [
   [1, 1, '정일', '2-4'], [1, 2, '정보', '2-6'], [1, 7, '정보', '2-5'],
@@ -20,13 +21,16 @@ export const LESSONS = [
   [5, 3, '정보', '2-7'], [5, 6, '공강', '3-8']
 ];
 
-export const lessonAt = (day, p) => LESSONS.find(l => l[0] === day && l[1] === p);
+// 저장용 모양: { '요일-교시': { s: 과목, c: 반 } }
+export const defaultTT = () => Object.fromEntries(LESSONS.map(([d, p, s, c]) => [`${d}-${p}`, { s, c }]));
+
+// tt: state.tt (사용자가 고친 시간표)
+export const lessonAt = (tt, day, p) => (tt[`${day}-${p}`]?.s ? tt[`${day}-${p}`] : null);   // 과목이 있어야 수업
 
 // 그 날짜의 수업 (학년도 기간 밖이거나 공휴일이면 없음)
-export function lessonsOn(d) {
+export function lessonsOn(tt, d) {
   if (d < TT_START || d > TT_END || HOLIDAYS[d]) return [];
   const day = U.dow(d);
-  return LESSONS.filter(l => l[0] === day).map(([, p, subj, cls]) => ({
-    p, subj, cls, start: PERIODS[p - 1][0], end: PERIODS[p - 1][1]
-  }));
+  return PERIODS.map(([start, end], i) => ({ p: i + 1, ...lessonAt(tt, day, i + 1), start, end }))
+    .filter(x => x.s).map(x => ({ p: x.p, subj: x.s, cls: x.c || '', start: x.start, end: x.end }));
 }

@@ -7,6 +7,7 @@ import * as sync from './sync.js';
 import { configured } from './google-auth.js';
 import { fileUrl } from './drive.js';
 import { views, TABS } from './views.js';
+import { defaultTT } from './timetable.js';
 import { onSchool } from './school.js';
 
 const $ = s => document.querySelector(s);
@@ -92,6 +93,8 @@ const A = {
   'to-today': () => { ui.date = U.today(); ui.cal = ui.date.slice(0, 7); },
   'cal-month': ({ n }) => { ui.cal = U.shiftMonth(ui.cal, +n); },
   'up-filter': ({ f }) => { ui.upFilter = f; },
+  'tt-edit': () => { ui.ttEdit = !ui.ttEdit; if (ui.ttEdit) setTimeout(() => $('[data-input="tt"]')?.focus()); },
+  'tt-reset': () => { if (!confirm('수업 시간표를 처음 시간표로 되돌릴까요?')) return 'skip'; state.tt = defaultTT(); commit(); },
 
   'toggle-routine': ({ id, d }) => { const m = state.done[d] || (state.done[d] = {}); m[id] ? delete m[id] : (m[id] = 1); commit(); },
   'del-routine': ({ id }) => { if (!confirm('매일 반복하는 일정이에요. 모든 날짜에서 지울까요?')) return 'skip'; state.routine = without(state.routine, id); commit(); },
@@ -233,6 +236,11 @@ document.addEventListener('input', ev => {
   const v = t.value;
   if (k === 'day-note') { v.trim() ? (state.dayNotes[ui.date] = v) : delete state.dayNotes[ui.date]; }
   if (k === 'page-title' || k === 'page-body') { const p = byId(state.pages, t.dataset.id); if (p) { p[k === 'page-title' ? 'title' : 'body'] = v; p.updatedAt = Date.now(); } }
+  if (k === 'tt') {
+    const key = t.dataset.k, cur = { s: '', c: '', ...(state.tt[key] || {}) };
+    cur[t.dataset.f] = v.trim();
+    cur.s || cur.c ? (state.tt[key] = cur) : delete state.tt[key];   // 과목이 비면 수업 없음으로 보이고, 둘 다 비면 지움
+  }
   if (k === 'list-title') { const L = byId(state.shopping, t.dataset.id); if (L && v.trim()) L.title = v.trim(); }
   commit();
 });

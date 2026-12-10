@@ -4,6 +4,8 @@ import { ui } from './ui.js';
 import { status, isLive } from './sync.js';
 import { HOLIDAYS } from './holidays.js';
 import { TT_YEAR, PERIODS, lessonAt, lessonsOn } from './timetable.js';
+
+const GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 import * as U from './util.js';
 import { schoolOn, schoolStarts, schoolLabel } from './school.js';
 
@@ -79,7 +81,7 @@ function vToday() {
   const tl = [
     ...routine.map(r => ({ k: 'r', t: r.time, o: r })),
     ...eventsOn(d).map(x => ({ k: x.src, t: x.start || '', o: x })),
-    ...lessonsOn(d).map(x => ({ k: 'cls', t: x.start, o: x }))
+    ...lessonsOn(state.tt, d).map(x => ({ k: 'cls', t: x.start, o: x }))
   ].sort((a, b) => a.t.localeCompare(b.t));
   const tlRow = ({ k, o }) => {
     if (k === 'r') { const on = !!dn[o.id]; return `<li class="tl ${on ? 'done' : ''}">${ck(on, 'toggle-routine', `data-id="${o.id}" data-d="${d}"`)}<span class="tm">${e(o.time)}</span><span class="tt">${e(o.title)}</span><span class="tag">매일</span>${xb('del-routine', `data-id="${o.id}"`, '매일 일정 삭제')}</li>`; }
@@ -159,14 +161,18 @@ function vToday() {
 
 /* ---------- 오늘 탭의 수업 시간표 ---------- */
 function timetable(d) {
-  const today = U.dow(d), hasClass = lessonsOn(d).length > 0;
+  const today = U.dow(d), hasClass = lessonsOn(state.tt, d).length > 0, edit = ui.ttEdit;
   const head = ['월', '화', '수', '목', '금'].map((w, i) => `<th scope="col" class="${hasClass && today === i + 1 ? 'now' : ''}">${w}</th>`).join('');
   const rows = PERIODS.map(([s, t], i) => `<tr><th scope="row"><b>${i + 1}</b><small>${s}</small></th>${[1, 2, 3, 4, 5].map(day => {
-    const l = lessonAt(day, i + 1), cls = [hasClass && day === today && 'now', l && 'has'].filter(Boolean).join(' ');
-    return `<td class="${cls}">${l ? `<span>${e(l[2])}</span>${l[3] ? `<small>${e(l[3])}</small>` : ''}` : ''}</td>`;
+    const k = `${day}-${i + 1}`, l = lessonAt(state.tt, day, i + 1), cls = [hasClass && day === today && 'now', l && 'has', edit && 'edit'].filter(Boolean).join(' ');
+    const w = '월화수목금'[day - 1];
+    if (edit) return `<td class="${cls}"><input data-input="tt" data-k="${k}" data-f="s" value="${e(state.tt[k]?.s || '')}" placeholder="과목" maxlength="6" aria-label="${w}요일 ${i + 1}교시 과목"><input data-input="tt" data-k="${k}" data-f="c" value="${e(state.tt[k]?.c || '')}" placeholder="반" maxlength="6" aria-label="${w}요일 ${i + 1}교시 반"></td>`;
+    return `<td class="${cls}">${l ? `<span>${e(l.s)}</span>${l.c ? `<small>${e(l.c)}</small>` : ''}` : ''}</td>`;
   }).join('')}</tr>`).join('');
   return `<section class="card ttable">
-      <div class="ch"><h2>수업 시간표</h2><span class="cnt">${TT_YEAR}</span></div>
+      <div class="ch"><h2>수업 시간표</h2><span class="cnt">${TT_YEAR}</span>
+        <button class="tt-gear ${edit ? 'on' : ''}" data-act="tt-edit" aria-pressed="${!!edit}" aria-label="${edit ? '시간표 고치기 끝내기' : '시간표 고치기'}" title="${edit ? '다 됐어요' : '시간표 고치기'}">${edit ? '✓' : GEAR}</button></div>
+      ${edit ? '<p class="hint">칸마다 과목과 반을 적으세요. 과목을 비우면 그 시간은 지워져요. <button class="linkish" data-act="tt-reset">처음 시간표로</button></p>' : ''}
       <table><thead><tr><th scope="col"><span class="sr">교시</span></th>${head}</tr></thead><tbody>${rows}</tbody></table>
     </section>`;
 }
