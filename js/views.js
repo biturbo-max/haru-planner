@@ -8,6 +8,7 @@ import { TT_YEAR, PERIODS, lessonAt, lessonsOn } from './timetable.js';
 const GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 import * as U from './util.js';
 import { schoolOn, schoolStarts, schoolLabel } from './school.js';
+import { cheerFor } from './cheer.js';
 
 const e = U.esc;
 
@@ -105,7 +106,7 @@ function vToday() {
     <div class="hero-date">
       <span class="stamp">${U.parseYmd(d).getMonth() + 1}.${dayNum(d)}</span>
       <div><p class="eyebrow">${U.fmtFull(d)}${HOLIDAYS[d] ? ` · <span class="sun">${e(HOLIDAYS[d])}</span>` : ''}${schoolOn(d).map(x => ` · <span class="sch-t">${e(x.name)}</span>`).join('')}</p>
-      <h1>${greet}${state.name && isT ? `, <span class="name">${e(state.name)}</span>님` : ''}</h1></div>
+      <h1>${greet}${state.name && isT ? `, <span class="name">${e(state.name)}</span>님` : ''}</h1>${cheerLine(d)}</div>
     </div>
     <div class="hero-prog" style="--p:${pct}">
       <div class="ring"><b>${pct}<small>%</small></b></div>
@@ -157,6 +158,14 @@ function vToday() {
     </section>
     </div>
   </div>`;
+}
+
+/* ---------- 오늘의 응원 (히어로 카드) ---------- */
+function cheerLine(d) {
+  const c = cheerFor(d);
+  return `<p class="cheer" lang="${c.en ? 'en' : 'ko'}">${c.exam ? '<span class="cheer-tag">시험 기간 응원</span>' : ''}${c.en
+    ? `<span class="cheer-en">${e(c.en)}</span><span class="cheer-ko" lang="ko">${e(c.ko)}</span>`
+    : `<span class="cheer-main">${e(c.ko)}</span>`}</p>`;
 }
 
 /* ---------- 오늘 탭의 수업 시간표 ---------- */
