@@ -18,6 +18,8 @@
   --mustard-soft: #F7E9C8;
   --sun: #B94A3A;
   --sat: #4E6F93;
+  --plum: #7A4F8C;
+  --plum-soft: #EDE1F2;
   --radius: 18px;
   --shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 10px 28px -16px rgba(92, 62, 34, .35), 0 2px 6px -3px rgba(92, 62, 34, .12);
   --serif: "Gowun Batang", "Nanum Myeongjo", serif;
@@ -252,6 +254,15 @@ a.up-t:hover { text-decoration: underline; }
 .ttable td span { display: block; font-weight: 700; color: var(--ink); }
 .ttable td small { font-size: 11px; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 학사일정 ---------- */
+.up.sch .mark, .mcell .dots i.sch, .cell .dots i.sch { background: var(--plum); }
+.up.sch .up-t { color: var(--plum); font-weight: 600; }
+.up.sch small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.tag.sch { background: var(--plum-soft); color: var(--plum); }
+.cell .sch { display: block; font-size: 11px; font-weight: 600; color: var(--plum); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend i.sch { background: var(--plum-soft); border: 1px solid var(--plum); }
+.sch-t { color: var(--plum); font-weight: 600; }
 
 /* ---------- 다가오는 일정 ---------- */
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
