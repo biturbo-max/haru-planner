@@ -233,6 +233,26 @@ a.up-t:hover { text-decoration: underline; }
 .memo { background: var(--card) linear-gradient(90deg, transparent 30px, rgba(194, 101, 63, .18) 30px 31.5px, transparent 31.5px); }
 .memo .lined { padding-left: 22px; }
 
+/* ---------- 수업 시간표 ---------- */
+.tl.cls .pin::after { background: var(--sat); border-radius: 3px; }
+.tl.cls .tt small { color: var(--muted); font-weight: 600; margin-left: 2px; }
+.tag.cls { background: #DEE6EF; color: var(--sat); }
+.ttable { padding: 18px 16px; }
+.ttable table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: 13px; }
+.ttable th { font-weight: 700; color: var(--muted); font-size: 12.5px; padding: 2px 0 4px; }
+.ttable th.now { color: var(--accent); }
+.ttable thead th:first-child, .ttable tbody th { width: 44px; }
+.ttable tbody th { line-height: 1.15; text-align: center; padding: 0; }
+.ttable tbody th b { display: block; color: var(--ink-2); font-size: 13px; }
+.ttable tbody th small { font-size: 9.5px; font-weight: 500; color: var(--faint); }
+.ttable td { height: 40px; text-align: center; vertical-align: middle; border-radius: 8px; background: var(--paper-2); line-height: 1.15; }
+.ttable td.has { background: #EAF0F5; }
+.ttable td.now { box-shadow: inset 0 0 0 1.5px rgba(194, 101, 63, .45); }
+.ttable td.has.now { background: var(--accent-soft); }
+.ttable td span { display: block; font-weight: 700; color: var(--ink); }
+.ttable td small { font-size: 11px; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* ---------- 다가오는 일정 ---------- */
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
@@ -365,7 +385,7 @@ dialog .opt { margin-bottom: 14px; }
 /* ---------- 반응형 ---------- */
 @media (max-width: 1080px) {
   .grid { grid-template-columns: 1fr 1fr; }
-  .grid > .memo { grid-column: 1 / -1; }
+  .grid > .col-wide { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
   .notes-grid { grid-template-columns: 240px 1fr; }
   .notes-grid > aside:last-child { grid-column: 1 / -1; }
   .cal-grid { grid-template-columns: 1fr; }
@@ -378,6 +398,7 @@ dialog .opt { margin-bottom: 14px; }
   #tabs { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20; justify-content: space-between; box-shadow: 0 12px 30px -10px rgba(60, 40, 20, .35); background: rgba(255, 252, 246, .92); }
   #tabs a { padding: 9px 8px; font-size: 12.5px; }
   .grid, .notes-grid, .shop-grid { grid-template-columns: 1fr; }
+  .grid > .col-wide { grid-template-columns: 1fr; }
   .hero { padding: 20px; gap: 14px; }
   .hero h1 { font-size: 22px; }
   .stamp { font-size: 34px; padding: 8px 10px 4px; }

@@ -3,6 +3,7 @@ import { state, meta } from './store.js';
 import { ui } from './ui.js';
 import { status, isLive } from './sync.js';
 import { HOLIDAYS } from './holidays.js';
+import { TT_YEAR, PERIODS, lessonAt, lessonsOn } from './timetable.js';
 import * as U from './util.js';
 
 const e = U.esc;
@@ -74,10 +75,12 @@ function vToday() {
 
   const tl = [
     ...routine.map(r => ({ k: 'r', t: r.time, o: r })),
-    ...eventsOn(d).map(x => ({ k: x.src, t: x.start || '', o: x }))
+    ...eventsOn(d).map(x => ({ k: x.src, t: x.start || '', o: x })),
+    ...lessonsOn(d).map(x => ({ k: 'cls', t: x.start, o: x }))
   ].sort((a, b) => a.t.localeCompare(b.t));
   const tlRow = ({ k, o }) => {
     if (k === 'r') { const on = !!dn[o.id]; return `<li class="tl ${on ? 'done' : ''}">${ck(on, 'toggle-routine', `data-id="${o.id}" data-d="${d}"`)}<span class="tm">${e(o.time)}</span><span class="tt">${e(o.title)}</span><span class="tag">매일</span>${xb('del-routine', `data-id="${o.id}"`, '매일 일정 삭제')}</li>`; }
+    if (k === 'cls') return `<li class="tl cls"><span class="pin"></span><span class="tm">${o.start}–${o.end}</span><span class="tt">${o.p}교시 ${e(o.subj)}${o.cls ? ` <small>${e(o.cls)}</small>` : ''}</span><span class="tag cls">수업</span></li>`;
     if (k === 'g') return `<li class="tl g"><span class="pin"></span><span class="tm">${timeLabel(o.start, o.end)}</span><a class="tt" href="${e(o.link)}" target="_blank" rel="noopener">${e(o.title)}</a><span class="tag g">구글</span></li>`;
     return `<li class="tl me"><span class="pin"></span><span class="tm">${timeLabel(o.start, o.end)}</span><button class="tt linkish" data-act="edit-event" data-id="${o.id}">${e(o.title)}</button>${gTag(o)}</li>`;
   };
@@ -141,11 +144,28 @@ function vToday() {
       </section>
     </div>
 
+    <div class="col col-wide">
+    ${timetable(d)}
     <section class="card memo">
       <div class="ch"><h2>${U.fmtMD(d)}의 메모</h2></div>
       <textarea class="lined" data-input="day-note" placeholder="오늘 있었던 일, 떠오른 생각, 고마운 일 하나" aria-label="하루 메모">${e(state.dayNotes[d] || '')}</textarea>
     </section>
+    </div>
   </div>`;
+}
+
+/* ---------- 오늘 탭의 수업 시간표 ---------- */
+function timetable(d) {
+  const today = U.dow(d), hasClass = lessonsOn(d).length > 0;
+  const head = ['월', '화', '수', '목', '금'].map((w, i) => `<th scope="col" class="${hasClass && today === i + 1 ? 'now' : ''}">${w}</th>`).join('');
+  const rows = PERIODS.map(([s, t], i) => `<tr><th scope="row"><b>${i + 1}</b><small>${s}</small></th>${[1, 2, 3, 4, 5].map(day => {
+    const l = lessonAt(day, i + 1), cls = [hasClass && day === today && 'now', l && 'has'].filter(Boolean).join(' ');
+    return `<td class="${cls}">${l ? `<span>${e(l[2])}</span>${l[3] ? `<small>${e(l[3])}</small>` : ''}` : ''}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<section class="card ttable">
+      <div class="ch"><h2>수업 시간표</h2><span class="cnt">${TT_YEAR}</span></div>
+      <table><thead><tr><th scope="col"><span class="sr">교시</span></th>${head}</tr></thead><tbody>${rows}</tbody></table>
+    </section>`;
 }
 
 /* ---------- 오늘 탭의 월간 달력 ---------- */
