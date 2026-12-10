@@ -9,6 +9,7 @@ const GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
 import * as U from './util.js';
 import { schoolOn, schoolStarts, schoolLabel } from './school.js';
 import { cheerFor } from './cheer.js';
+import { artFor } from './art.js';
 
 const e = U.esc;
 
@@ -108,6 +109,7 @@ function vToday() {
       <div><p class="eyebrow">${U.fmtFull(d)}${HOLIDAYS[d] ? ` · <span class="sun">${e(HOLIDAYS[d])}</span>` : ''}${schoolOn(d).map(x => ` · <span class="sch-t">${e(x.name)}</span>`).join('')}</p>
       <h1>${greet}${state.name && isT ? `, <span class="name">${e(state.name)}</span>님` : ''}</h1>${cheerLine(d)}</div>
     </div>
+    ${heroArt(d)}
     <div class="hero-prog" style="--p:${pct}">
       <div class="ring"><b>${pct}<small>%</small></b></div>
       <p>${fin} / ${total} 완료</p>
@@ -158,6 +160,12 @@ function vToday() {
     </section>
     </div>
   </div>`;
+}
+
+/* ---------- 오늘 카드 일러스트 (계절·명절·기념일·학사일정) ---------- */
+function heroArt(d) {
+  const a = artFor(d);
+  return `<figure class="hero-art">${a.svg}<figcaption>${a.label}</figcaption></figure>`;
 }
 
 /* ---------- 오늘의 응원 (히어로 카드) ---------- */
